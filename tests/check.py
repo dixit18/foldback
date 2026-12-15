@@ -10,6 +10,19 @@ with sync_playwright() as w:
  p.set_default_timeout(15000)
  if len(sys.argv)>2:p.screenshot(path=sys.argv[2],full_page=True)
  assert p.locator('.preview .pair').count()==8
+ p.click('#tryFold')
+ p.click('#advance')
+ p.wait_for_timeout(950)
+ if len(sys.argv)>2:p.screenshot(path='../ops/folded.png')
+ p.click('#advance')
+ p.wait_for_timeout(950)
+ if len(sys.argv)>2:p.screenshot(path='../ops/flipped.png')
+ assert p.inner_text('#back')=='rain'
+ p.click('#next')
+ assert p.inner_text('#back')=='sun'
+ p.emulate_media(reduced_motion='reduce')
+ assert p.eval_on_selector('#back','el=>getComputedStyle(el).transitionDuration')=='0s'
+ p.click('#dismiss')
  p.fill('#pairs','one\ttwo\nthree | four')
  p.click('#start')
  p.keyboard.press('Space')

@@ -62,6 +62,25 @@
       <div id="choices"></div>
       <small>Space to reveal · ← Missed · → Knew it</small>
     </dialog>
+    <dialog id="fold" aria-labelledby="step">
+      <div class="row">
+        <span class="tag">FOLD PREVIEW</span
+        ><button id="dismiss">Close ×</button>
+      </div>
+      <h2 id="step" aria-live="polite"></h2>
+      <div class="space">
+        <div id="model">
+          <div class="leaf" id="front" dir="auto"></div>
+          <div class="leaf" id="back" dir="auto"></div>
+        </div>
+      </div>
+      <p id="guide"></p>
+      <button id="advance" class="primary"></button>
+      <div class="row">
+        <button id="prev">← Prev</button><span id="number"></span
+        ><button id="next">Next →</button>
+      </div>
+    </dialog>
     <div id="paper"></div>
     <script src="main.js"></script>
   </body>

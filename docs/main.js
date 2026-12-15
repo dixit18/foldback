@@ -53,7 +53,7 @@ function parse(reset = true) {
       .split(line.includes("\t") ? "\t" : "|")
       .map((s) => s.trim());
     if (pair.length !== 2 || pair.some((x) => !x || x.length > 80)) {
-      error = "Line " + (i + 1) + " needs two sides, each 1â€“80 characters.";
+      error = "Line " + (i + 1) + " needs two sides, each 1–80 characters.";
       break;
     }
     rows.push(pair);
@@ -65,9 +65,7 @@ function parse(reset = true) {
   if (error) rows = [];
   $("clear").textContent =
     text === sample ? "Clear sample" : text ? "Clear" : "Use sample";
-  $("count").textContent =
-    error ||
-    totals(rows.length) + " for the whole deck";
+  $("count").textContent = error || totals(rows.length) + " for the whole deck";
   $("count").className = error ? "error" : "";
   $("start").disabled = $("swap").disabled = !rows.length;
   if (reset) save();
@@ -88,7 +86,7 @@ function render() {
   const ids = filter ? miss : rows.map((_, i) => i);
   batch = ids.map((i) => rows[i]);
   $("panel").innerHTML =
-    '<div class="row"><div class="tag">02 &nbsp; / &nbsp; PRINT PREVIEW</div><select id="size" aria-label="Paper size"><option>A4</option><option>Letter</option></select></div><div class="row summary"><b id="summary"></b><select id="which" aria-label="Cards to print"><option value="all">All cards</option><option value="miss">Missed only</option></select></div><div id="preview" class="preview"></div><div class="row"><button id="print" class="primary">Print / Save PDF</button><span id="pages"></span></div><p>Print single-sided at 100% with headers off. Cut the solid lines, then fold the dashed line with the text facing out.</p>';
+    '<div class="row"><div class="tag">02 &nbsp; / &nbsp; PRINT PREVIEW</div><select id="size" aria-label="Paper size"><option>A4</option><option>Letter</option></select></div><div class="row summary"><b id="summary"></b><select id="which" aria-label="Cards to print"><option value="all">All cards</option><option value="miss">Missed only</option></select></div><div id="preview" class="preview"></div><button id="tryFold">See how it folds ↗</button><div class="row"><button id="print" class="primary">Print / Save PDF</button><span id="pages"></span></div><p>Print single-sided at 100% with headers off. Cut the solid lines, then fold the dashed line with the text facing out.</p>';
   $("size").value = paper;
   $("size").onchange = (e) => {
     paper = e.target.value;
@@ -107,7 +105,7 @@ function render() {
       miss.length +
       " / " +
       done +
-      " correct Â· " +
+      " correct · " +
       miss.length +
       " missed"
     : "8 cards per sheet";
@@ -116,8 +114,9 @@ function render() {
     $("preview").textContent = filter
       ? "No misses. Choose All cards to print the full deck."
       : "Your first eight cards will appear here.";
-  $("pages").textContent =
-    batch.length + " cards Â· " + Math.ceil(batch.length / 8) + " sheets";
+  $("pages").textContent = totals(batch.length);
+  $("tryFold").disabled = !batch.length;
+  $("tryFold").onclick = previewFold;
   $("print").disabled = !batch.length;
   $("print").onclick = () => window.print();
   $("paper").replaceChildren();
@@ -233,5 +232,52 @@ parse(false);
 
 function totals(n) {
   const pages = Math.ceil(n / 8);
-  return n + (n === 1 ? " card · " : " cards · ") + pages + (pages === 1 ? " sheet" : " sheets");
+  return (
+    n +
+    (n === 1 ? " card · " : " cards · ") +
+    pages +
+    (pages === 1 ? " sheet" : " sheets")
+  );
 }
+const fold = $("fold");
+let step = 0,
+  cardIndex = 0;
+function pose(value) {
+  step = value;
+  const pair = batch[cardIndex];
+  $("front").textContent = pair[0];
+  $("back").textContent = pair[1];
+  $("front").classList.toggle("long", pair[0].length > 16);
+  $("back").classList.toggle("long", pair[1].length > 16);
+  $("model").dataset.step = value;
+  $("step").textContent = [
+    "Cut out one row",
+    "Fold away from you",
+    "Turn the card over",
+  ][value];
+  $("guide").textContent = [
+    "Cut along solid lines only. Keep the two sides together.",
+    "The answer folds behind the front. Press the crease flat.",
+    "The answer is on the outside. No double-sided printing needed.",
+  ][value];
+  $("advance").textContent = ["Fold card →", "Flip card →", "Unfold ↺"][value];
+  $("number").textContent = cardIndex + 1 + " / " + batch.length;
+  $("prev").disabled = cardIndex === 0;
+  $("next").disabled = cardIndex === batch.length - 1;
+}
+function previewFold() {
+  if (!batch.length) return;
+  cardIndex = 0;
+  pose(0);
+  fold.showModal();
+}
+$("advance").onclick = () => pose((step + 1) % 3);
+$("prev").onclick = () => {
+  cardIndex--;
+  pose(step);
+};
+$("next").onclick = () => {
+  cardIndex++;
+  pose(step);
+};
+$("dismiss").onclick = () => fold.close();
