@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Foldback — Practice and print only the flashcards you miss</title>
+    <meta
+      name="description"
+      content="Paste two columns, test yourself and print just the tricky flashcards. Cut and fold on A4 or US Letter, no double-sided printer or account required."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <path fill="#2345cb" d="M2 4h36v22L26 38H2z" />
+          <path fill="#ffcd53" d="M26 26h12L26 38z" />
+          <path d="M10 13h20M10 20h12" stroke="white" stroke-width="3" /></svg
+        >Foldback</strong
+      ><a href="../rally-arcade/">Rally Arcade ↗</a>
+    </header>
+    <main>
+      <section>
+        <div class="tag">01 &nbsp; / &nbsp; YOUR DECK</div>
+        <h1>Print what<br />you <em>miss.</em></h1>
+        <p>
+          Paste two spreadsheet columns or type one pair per line, separated by
+          <b>|</b>. Quiz yourself first to save paper.
+        </p>
+        <div class="row">
+          <label for="pairs">Front &nbsp; | &nbsp; Back</label
+          ><button id="clear">Clear sample</button>
+        </div>
+        <textarea
+          id="pairs"
+          spellcheck="false"
+          dir="auto"
+          placeholder="hola | hello"
+        ></textarea>
+        <div id="count" role="status"></div>
+        <div class="row">
+          <button class="primary" id="start">Practice deck →</button
+          ><button id="swap">Swap sides</button>
+        </div>
+        <small id="save"></small>
+      </section>
+      <section class="studio">
+        <div id="panel" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      Foldback &nbsp; / &nbsp; Your cards stay in this browser. No sign-in or
+      uploads. <button id="forget">Erase deck</button>
+    </footer>
+    <dialog id="quiz" aria-labelledby="progress">
+      <div class="row">
+        <b id="progress"></b><button id="exit">End practice</button>
+      </div>
+      <div id="question" dir="auto"></div>
+      <div id="answer" dir="auto"></div>
+      <div id="choices"></div>
+      <small>Space to reveal · ← Missed · → Knew it</small>
+    </dialog>
+    <div id="paper"></div>
+    <script src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,237 @@
+const $ = (id) => document.getElementById(id);
+const sample =
+  "la lluvia | rain\nel sol | sun\nla nube | cloud\nel viento | wind\nla luna | moon\nla nieve | snow\nel cielo | sky\nla estrella | star";
+const field = $("pairs"),
+  modal = $("quiz"),
+  key = "foldback-v1";
+let text = sample,
+  miss = [],
+  done = 0,
+  rows = [],
+  paper = "A4",
+  filter = false,
+  index = 0,
+  shown = false,
+  order = [],
+  batch = [];
+try {
+  const data = JSON.parse(localStorage.getItem(key));
+  if (data) {
+    text = data.text;
+    miss = data.miss;
+    done = data.done;
+    paper = data.paper;
+    filter = data.filter;
+  }
+} catch {}
+field.value = text;
+const style = document.createElement("style");
+document.head.append(style);
+function save() {
+  try {
+    localStorage.setItem(
+      key,
+      JSON.stringify({ text, miss, done, paper, filter }),
+    );
+    $("save").textContent = "Saved on this device.";
+  } catch {
+    $("save").textContent = "Storage unavailable. Keep a copy of your deck.";
+  }
+}
+function parse(reset = true) {
+  if (reset) {
+    miss = [];
+    done = 0;
+    filter = false;
+  }
+  text = field.value;
+  rows = [];
+  let error = "";
+  for (const [i, line] of text.split("\n").entries()) {
+    if (!line.trim()) continue;
+    const pair = line
+      .split(line.includes("\t") ? "\t" : "|")
+      .map((s) => s.trim());
+    if (pair.length !== 2 || pair.some((x) => !x || x.length > 80)) {
+      error = "Line " + (i + 1) + " needs two sides, each 1â€“80 characters.";
+      break;
+    }
+    rows.push(pair);
+    if (rows.length > 300) {
+      error = "Split your deck into groups of 300 cards or fewer.";
+      break;
+    }
+  }
+  if (error) rows = [];
+  $("clear").textContent =
+    text === sample ? "Clear sample" : text ? "Clear" : "Use sample";
+  $("count").textContent =
+    error ||
+    totals(rows.length) + " for the whole deck";
+  $("count").className = error ? "error" : "";
+  $("start").disabled = $("swap").disabled = !rows.length;
+  if (reset) save();
+  render();
+}
+function pairEl(pair) {
+  const div = document.createElement("div");
+  div.className = "pair";
+  for (const value of pair) {
+    const span = document.createElement("span");
+    span.dir = "auto";
+    span.textContent = value;
+    div.append(span);
+  }
+  return div;
+}
+function render() {
+  const ids = filter ? miss : rows.map((_, i) => i);
+  batch = ids.map((i) => rows[i]);
+  $("panel").innerHTML =
+    '<div class="row"><div class="tag">02 &nbsp; / &nbsp; PRINT PREVIEW</div><select id="size" aria-label="Paper size"><option>A4</option><option>Letter</option></select></div><div class="row summary"><b id="summary"></b><select id="which" aria-label="Cards to print"><option value="all">All cards</option><option value="miss">Missed only</option></select></div><div id="preview" class="preview"></div><div class="row"><button id="print" class="primary">Print / Save PDF</button><span id="pages"></span></div><p>Print single-sided at 100% with headers off. Cut the solid lines, then fold the dashed line with the text facing out.</p>';
+  $("size").value = paper;
+  $("size").onchange = (e) => {
+    paper = e.target.value;
+    save();
+    render();
+  };
+  $("which").value = filter ? "miss" : "all";
+  $("which").options[1].disabled = !done;
+  $("which").onchange = (e) => {
+    filter = e.target.value === "miss";
+    save();
+    render();
+  };
+  $("summary").textContent = done
+    ? done -
+      miss.length +
+      " / " +
+      done +
+      " correct Â· " +
+      miss.length +
+      " missed"
+    : "8 cards per sheet";
+  for (const pair of batch.slice(0, 8)) $("preview").append(pairEl(pair));
+  if (!batch.length)
+    $("preview").textContent = filter
+      ? "No misses. Choose All cards to print the full deck."
+      : "Your first eight cards will appear here.";
+  $("pages").textContent =
+    batch.length + " cards Â· " + Math.ceil(batch.length / 8) + " sheets";
+  $("print").disabled = !batch.length;
+  $("print").onclick = () => window.print();
+  $("paper").replaceChildren();
+}
+function prepare() {
+  const a4 = paper === "A4";
+  style.textContent = "@page{size:" + paper + " portrait;margin:12mm}";
+  const target = $("paper");
+  target.replaceChildren();
+  target.style.setProperty("--h", a4 ? "33.5mm" : "31mm");
+  let page;
+  batch.forEach((pair, i) => {
+    if (i % 8 === 0) {
+      page = document.createElement("div");
+      page.className = "sheet";
+      target.append(page);
+    }
+    const el = pairEl(pair);
+    for (let j = 0; j < 2; j++)
+      el.children[j].style.fontSize =
+        (pair[j].length <= 15 ? 18 : pair[j].length <= 36 ? 14 : 10) + "pt";
+    page.append(el);
+  });
+}
+window.addEventListener("beforeprint", prepare);
+function card() {
+  shown = false;
+  $("progress").textContent = "Card " + (index + 1) + " of " + order.length;
+  $("question").textContent = rows[order[index]][0];
+  $("answer").textContent = "";
+  $("answer").hidden = true;
+  $("choices").innerHTML =
+    '<button class="primary" id="reveal">Reveal answer</button>';
+  $("reveal").onclick = reveal;
+  $("reveal").focus();
+}
+function reveal() {
+  if (shown) return;
+  shown = true;
+  $("answer").hidden = false;
+  $("answer").textContent = rows[order[index]][1];
+  $("choices").innerHTML =
+    '<button class="second" id="no">Missed</button><button class="primary" id="yes">Knew it</button>';
+  $("no").onclick = () => rate(false);
+  $("yes").onclick = () => rate(true);
+  $("no").focus();
+}
+function rate(good) {
+  if (!shown) return;
+  shown = false;
+  if (!good) miss.push(order[index]);
+  done = ++index;
+  if (index === order.length) finish();
+  else card();
+}
+function finish() {
+  filter = !!miss.length;
+  modal.close();
+  render();
+  save();
+  $("panel").scrollIntoView({ block: "nearest" });
+}
+$("start").onclick = () => {
+  index = done = 0;
+  miss = [];
+  order = rows.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  modal.showModal();
+  card();
+};
+modal.oncancel = (e) => {
+  e.preventDefault();
+  finish();
+};
+$("exit").onclick = finish;
+modal.onkeydown = (e) => {
+  if (e.repeat) return;
+  if (e.key === " " && !shown && e.target !== $("exit")) {
+    e.preventDefault();
+    reveal();
+  }
+  if (shown && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
+    e.preventDefault();
+    rate(e.key === "ArrowRight");
+  }
+};
+field.oninput = () => parse();
+$("clear").onclick = () => {
+  if (text && text !== sample && !confirm("Clear your deck and scores?"))
+    return;
+  field.value = text ? "" : sample;
+  parse();
+  field.focus();
+};
+$("swap").onclick = () => {
+  field.value = rows.map(([a, b]) => b + "\t" + a).join("\n");
+  parse();
+};
+$("forget").onclick = () => {
+  if (confirm("Erase the saved deck and results?")) {
+    field.value = "";
+    parse();
+    try {
+      localStorage.removeItem(key);
+      $("save").textContent = "Saved deck erased.";
+    } catch {}
+  }
+};
+parse(false);
+
+function totals(n) {
+  const pages = Math.ceil(n / 8);
+  return n + (n === 1 ? " card · " : " cards · ") + pages + (pages === 1 ? " sheet" : " sheets");
+}
