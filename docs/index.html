@@ -52,6 +52,13 @@
           ><button id="swap">Swap sides</button>
         </div>
         <button id="restart" hidden>Start over</button><small id="save"></small>
+        <details class="transfer">
+          <summary>Move or back up your deck</summary>
+          <p>Download a file with your cards and progress. Open it on another device to continue. Anyone with the file can read it.</p>
+          <div class="row"><button id="export">Download deck</button><button id="import">Open deck</button></div>
+          <input type="file" hidden id="file" accept=".json,application/json">
+          <small id="result" role="status"></small>
+        </details>
       </section>
       <section class="studio">
         <div id="panel" aria-live="polite"></div>

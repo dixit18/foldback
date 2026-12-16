@@ -47,7 +47,15 @@ function parse(reset = true) {
     filter = false;
   }
   text = field.value;
-  rows = [];
+  const parsed = parseRows(text);
+  rows = parsed.rows;
+  const error = parsed.error;
+  $("export").disabled = !rows.length;
+  $("result").textContent = "";
+  updateControls(reset, error);
+}
+function parseRows(text) {
+  let rows = [];
   let error = "";
   for (const [i, line] of text.split("\n").entries()) {
     if (!line.trim()) continue;
@@ -64,7 +72,9 @@ function parse(reset = true) {
       break;
     }
   }
-  if (error) rows = [];
+  return {rows: error ? [] : rows,error};
+}
+function updateControls(reset,error) {
   $("clear").textContent =
     text === sample ? "Clear sample" : text ? "Clear" : "Use sample";
   $("count").textContent = error || totals(rows.length) + " for the whole deck";
@@ -300,3 +310,40 @@ $("next").onclick = () => {
   pose(step);
 };
 $("dismiss").onclick = () => fold.close();
+$("export").onclick = () => {
+ const json = JSON.stringify({ format:key, text, miss, done, paper, filter, order });
+ const url = URL.createObjectURL(new Blob([json], {type:"application/json"}));
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = "foldback-" + Date.now() + ".json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+$("import").onclick = () => $("file").click();
+$("file").onchange = async () => {
+ const file = $("file").files[0];
+ if(!file)return;
+ $("file").value="";
+ try {
+  if(file.size > 1048576) throw Error();
+  const d = JSON.parse(await file.text());
+  if(d.format!==key || typeof d.text!=="string" || d.text.includes("\r")) throw Error();
+  const count = parseRows(d.text).rows.length;
+  const validList = arr => Array.isArray(arr) && arr.length<=count &&
+    new Set(arr).size===arr.length && arr.every(n=>Number.isInteger(n)&&n>=0&&n<count);
+  if(!count || !validList(d.miss) || !validList(d.order) ||
+     !Number.isInteger(d.done) || d.done<d.miss.length || d.done>count ||
+     typeof d.filter!=="boolean" || (d.filter && !d.done) ||
+     !["A4","Letter"].includes(d.paper)) throw Error();
+  if(d.order.length && (d.order.length!==count || d.done>=count ||
+    d.miss.some(i=>d.order.indexOf(i)>=d.done))) throw Error();
+  if(text && !confirm("Replace this deck and progress with "+count+" cards from the file?"))return;
+  field.value=d.text;
+  ({miss, done, paper, filter, order}=d);
+  parse(false);
+  save();
+  $("result").textContent="Deck opened. "+done+" of "+count+" cards practiced.";
+ } catch {
+  $("result").textContent="Choose a valid Foldback JSON file under 1 MB. Your deck is unchanged.";
+ }
+};

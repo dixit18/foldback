@@ -399,3 +399,7 @@ dialog small {
  .usage-guide p{font-size:16px;line-height:1.55;margin:10px 0 16px}
  .usage-guide summary{cursor:pointer;font-weight:600;padding:6px 0}
 }
+.transfer{margin-top:18px;border-top:1px solid #cccfd7;padding:14px 0}
+.transfer summary{cursor:pointer;font-size:15px;font-weight:bold;color:var(--blue)}
+.transfer p{font-size:14px;margin:10px 0}
+.transfer small:empty{display:none}
