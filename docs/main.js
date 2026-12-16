@@ -22,6 +22,7 @@ try {
     done = data.done;
     paper = data.paper;
     filter = data.filter;
+    if (Array.isArray(data.order)) order = data.order;
   }
 } catch {}
 field.value = text;
@@ -31,7 +32,7 @@ function save() {
   try {
     localStorage.setItem(
       key,
-      JSON.stringify({ text, miss, done, paper, filter }),
+      JSON.stringify({ text, miss, done, paper, filter, order }),
     );
     $("save").textContent = "Saved on this device.";
   } catch {
@@ -40,6 +41,7 @@ function save() {
 }
 function parse(reset = true) {
   if (reset) {
+    order = [];
     miss = [];
     done = 0;
     filter = false;
@@ -83,6 +85,9 @@ function pairEl(pair) {
   return div;
 }
 function render() {
+  const resume = order.length > 0 && order.length === rows.length && done < rows.length;
+  $("start").textContent = resume ? "Resume " + (done + 1) + "/" + rows.length : "Practice deck →";
+  $("restart").hidden = !resume;
   const ids = filter ? miss : rows.map((_, i) => i);
   batch = ids.map((i) => rows[i]);
   $("panel").innerHTML =
@@ -170,16 +175,30 @@ function rate(good) {
   if (!good) miss.push(order[index]);
   done = ++index;
   if (index === order.length) finish();
-  else card();
+  else {
+    filter = miss.length > 0;
+    save();
+    card();
+  }
 }
 function finish() {
+  if (done === order.length) order = [];
   filter = !!miss.length;
   modal.close();
   render();
   save();
   $("panel").scrollIntoView({ block: "nearest" });
 }
+$("restart").onclick = () => {
+  if (confirm("Discard this round and its results? Your cards will stay.")) parse();
+};
 $("start").onclick = () => {
+  if (!$("restart").hidden) {
+    index = done;
+    modal.showModal();
+    card();
+    return;
+  }
   index = done = 0;
   miss = [];
   order = rows.map((_, i) => i);
