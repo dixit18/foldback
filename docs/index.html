@@ -3,13 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Foldback — Practice and print only the flashcards you miss</title>
-    <meta
-      name="description"
-      content="Paste two columns, test yourself and print just the tricky flashcards. Cut and fold on A4 or US Letter, no double-sided printer or account required."
-    />
+    <title>Foldback — Printable flashcards from spreadsheet columns</title>
+    <meta name="description" content="Paste two columns, quiz yourself and print only the cards you missed. Make foldable flashcards on A4 or US Letter with a single-sided printer.">
     <link rel="stylesheet" href="style.css" />
-  </head>
+  <link rel="canonical" href="https://dixit18.github.io/foldback/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dixit18.github.io/foldback/">
+<meta property="og:title" content="Foldback — Printable flashcards from spreadsheet columns">
+<meta property="og:description" content="Paste two columns, quiz yourself and print only the cards you missed. Make foldable flashcards on A4 or US Letter with a single-sided printer.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://dixit18.github.io/foldback/", "name": "Foldback", "description": "Paste two columns, quiz yourself and print only the cards you missed. Make foldable flashcards on A4 or US Letter with a single-sided printer.", "inLanguage": "en", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": true}</script>
+</head>
   <body>
     <header>
       <strong
@@ -49,7 +52,11 @@
         <div id="panel" aria-live="polite"></div>
       </section>
     </main>
-    <footer>
+    <section class="usage-guide" aria-label="Quick guide">
+  <h2>How to turn a spreadsheet into flashcards</h2><p>Copy two columns without the header and paste them into Front | Back. Each row becomes a card. You can also type a pair such as casa | house on each line. Use up to 300 rows and 80 characters per side.</p>
+  <details><summary>How do I print only the cards I missed?</summary><p>Practice the deck and mark each answer. After a miss, pause or finish to see the missed cards. Choose Print / Save PDF and use single-sided printing at 100% scale without headers. Each sheet fits eight cards. Cut along solid lines and fold each pair along its dashed line.</p></details>
+</section>
+<footer>
       Foldback &nbsp; / &nbsp; Your cards stay in this browser. No sign-in or
       uploads. <button id="forget">Erase deck</button>
     </footer>
