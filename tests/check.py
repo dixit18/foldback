@@ -34,6 +34,34 @@ with sync_playwright() as w:
  assert p.locator('#which').input_value()=='miss'
  p.evaluate('prepare()')
  assert p.locator('#paper .pair').count()==1
+ p.click('#retry')
+ p.click('#reveal')
+ p.click('#yes')
+ assert p.is_disabled('#print') and p.locator('#retry').count()==0
+ p.fill('#pairs','a|A\nb|B\nc|C')
+ p.click('#start')
+ first=p.inner_text('#question')
+ for i in range(2):
+  p.click('#reveal')
+  p.click('#no')
+ third=p.inner_text('#question')
+ p.click('#exit')
+ for width in [390,1280]:
+  p.set_viewport_size(dict(width=width,height=850))
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  if len(sys.argv)>2:p.locator('#panel').screenshot(path=f'../ops/missed{width}.png')
+ p.click('#retry')
+ assert p.inner_text('#question')==first
+ p.click('#reveal')
+ p.click('#yes')
+ p.keyboard.press('Escape')
+ p.reload()
+ assert p.locator('.preview .pair').count()==1
+ p.click('#start')
+ assert p.inner_text('#question')==third
+ p.click('#reveal')
+ p.click('#yes')
+ assert '2 / 3' in p.inner_text('#summary')
  p.fill('#pairs','invalid')
  assert p.is_disabled('#print')
  p.fill('#pairs','\n'.join(['W'*80+' | back']*17))
@@ -49,4 +77,3 @@ with sync_playwright() as w:
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
  assert not errors,errors
  print("Practice, persistence, missed-only filtering, 3-page PDFs, mobile passed")
-

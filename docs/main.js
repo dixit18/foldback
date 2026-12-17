@@ -130,6 +130,19 @@ function render() {
       ? "No misses. Choose All cards to print the full deck."
       : "Your first eight cards will appear here.";
   $("pages").textContent = totals(batch.length);
+  if (miss.length) {
+    const retry = document.createElement("button");
+    retry.id = "retry";
+    retry.className = "second";
+    retry.textContent = "Retry missed (" + miss.length + ")";
+    retry.onclick = () => {
+      review = miss.slice();
+      index = 0;
+      modal.showModal();
+      card();
+    };
+    $("preview").before(retry);
+  }
   $("tryFold").disabled = !batch.length;
   $("tryFold").onclick = previewFold;
   $("print").disabled = !batch.length;
@@ -157,10 +170,12 @@ function prepare() {
   });
 }
 window.addEventListener("beforeprint", prepare);
+let review = null;
+function activeOrder() { return review || order; }
 function card() {
   shown = false;
-  $("progress").textContent = "Card " + (index + 1) + " of " + order.length;
-  $("question").textContent = rows[order[index]][0];
+  $("progress").textContent = (review ? "Retry " : "Card ") + (index + 1) + " of " + activeOrder().length;
+  $("question").textContent = rows[activeOrder()[index]][0];
   $("answer").textContent = "";
   $("answer").hidden = true;
   $("choices").innerHTML =
@@ -172,7 +187,7 @@ function reveal() {
   if (shown) return;
   shown = true;
   $("answer").hidden = false;
-  $("answer").textContent = rows[order[index]][1];
+  $("answer").textContent = rows[activeOrder()[index]][1];
   $("choices").innerHTML =
     '<button class="second" id="no">Missed</button><button class="primary" id="yes">Knew it</button>';
   $("no").onclick = () => rate(false);
@@ -182,6 +197,12 @@ function reveal() {
 function rate(good) {
   if (!shown) return;
   shown = false;
+  if (review) {
+    if (good) miss = miss.filter(id => id !== review[index]);
+    if (++index === review.length) finish();
+    else { save(); card(); }
+    return;
+  }
   if (!good) miss.push(order[index]);
   done = ++index;
   if (index === order.length) finish();
@@ -193,7 +214,8 @@ function rate(good) {
 }
 function finish() {
   if (done === order.length) order = [];
-  filter = !!miss.length;
+  filter = !!review || !!miss.length;
+  review = null;
   modal.close();
   render();
   save();
