@@ -179,7 +179,7 @@ function card() {
   $("answer").textContent = "";
   $("answer").hidden = true;
   $("choices").innerHTML =
-    '<button class="primary" id="reveal">Reveal answer</button>';
+    '<button class="primary" id="reveal" aria-describedby="question">Reveal answer</button>';
   $("reveal").onclick = reveal;
   $("reveal").focus();
 }
@@ -189,7 +189,7 @@ function reveal() {
   $("answer").hidden = false;
   $("answer").textContent = rows[activeOrder()[index]][1];
   $("choices").innerHTML =
-    '<button class="second" id="no">Missed</button><button class="primary" id="yes">Knew it</button>';
+    '<button class="second" id="no" aria-describedby="answer">Missed</button><button class="primary" id="yes" aria-describedby="answer">Knew it</button>';
   $("no").onclick = () => rate(false);
   $("yes").onclick = () => rate(true);
   $("no").focus();
@@ -219,6 +219,8 @@ function finish() {
   modal.close();
   render();
   save();
+  $("summary").tabIndex = -1;
+  $("summary").focus({ preventScroll: true });
   $("panel").scrollIntoView({ block: "nearest" });
 }
 $("restart").onclick = () => {
@@ -247,7 +249,11 @@ modal.oncancel = (e) => {
 };
 $("exit").onclick = finish;
 modal.onkeydown = (e) => {
-  if (e.repeat) return;
+  // A held key can otherwise activate the button that just received focus.
+  if (e.repeat && ["Enter", " ", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+    e.preventDefault();
+    return;
+  }
   if (e.key === " " && !shown && e.target !== $("exit")) {
     e.preventDefault();
     reveal();
