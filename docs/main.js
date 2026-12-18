@@ -1,9 +1,19 @@
 const $ = (id) => document.getElementById(id);
-const sample =
+const table = new URLSearchParams(location.search).get("table");
+const multiplication = /^[2-9]$/.test(table);
+const sample = multiplication
+  ? Array.from({length:8}, (_,i)=>table+" × "+(i+2)+" | "+(Number(table)*(i+2))).join("\n")
+  :
   "la lluvia | rain\nel sol | sun\nla nube | cloud\nel viento | wind\nla luna | moon\nla nieve | snow\nel cielo | sky\nla estrella | star";
 const field = $("pairs"),
   modal = $("quiz"),
   key = "foldback-v1";
+const storageKey = multiplication ? key + ".table." + table : key;
+if (multiplication) {
+  document.querySelector("h1").textContent = table + " times table";
+  document.querySelector("main section p").textContent = "Practice this table, then print just the facts you missed. Changes here stay separate from your own deck.";
+  $("tables").textContent = "← All tables and PDFs";
+}
 let text = sample,
   miss = [],
   done = 0,
@@ -15,7 +25,7 @@ let text = sample,
   order = [],
   batch = [];
 try {
-  const data = JSON.parse(localStorage.getItem(key));
+  const data = JSON.parse(localStorage.getItem(storageKey));
   if (data) {
     text = data.text;
     miss = data.miss;
@@ -31,7 +41,7 @@ document.head.append(style);
 function save() {
   try {
     localStorage.setItem(
-      key,
+      storageKey,
       JSON.stringify({ text, miss, done, paper, filter, order }),
     );
     $("save").textContent = "Saved on this device.";
@@ -280,7 +290,7 @@ $("forget").onclick = () => {
     field.value = "";
     parse();
     try {
-      localStorage.removeItem(key);
+      localStorage.removeItem(storageKey);
       $("save").textContent = "Saved deck erased.";
     } catch {}
   }
