@@ -173,6 +173,8 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="mix.css" />
+    <script defer src="mix.js"></script>
   </head>
   <body>
     <header>Foldback <a href="./">Make your own cards ↗</a></header>
@@ -181,8 +183,8 @@
         <small>64 CARDS &nbsp; / &nbsp; 8 SHEETS</small>
         <h1>Multiplication<br /><em>flashcards.</em></h1>
         <p>
-          One sheet per table from 2 to 9. Each card folds in half to hide the
-          answer. All you need is a single-sided printer.
+          The full pack has one sheet per table from 2 to 9. Fold each card to
+          hide the answer. All you need is a single-sided printer.
         </p>
         <nav>
           <a
@@ -193,7 +195,7 @@
             >↓ US Letter PDF</a
           >
         </nav>
-        <p>Free for home and classroom use. No sign-up.</p>
+        <p><a href="#example-sheet">Pick facts across tables ↓</a></p>
       </div>
       <aside aria-label="Example cards">
         <div><span>7 × 6</span><span>42</span></div>
@@ -219,6 +221,31 @@
         ><a href="./?table=9" aria-label="Practice the 9 times table">9×</a>
       </div>
     </article>
+    <article id="example-sheet">
+      <small>BUILD A MIXED SHEET</small>
+      <h2>Eight tricky facts. One sheet.</h2>
+      <p>
+        Pick facts from a paper quiz or add missed facts from the tables
+        practiced in this browser. Eight cards fit on a sheet, even across eight
+        different tables.
+      </p>
+      <div class="tray">
+        <button id="loadMisses">Add saved misses</button
+        ><button id="example">Try example</button
+        ><button id="empty">Clear picks</button>
+      </div>
+      <p id="mixStatus" role="status"></p>
+      <div id="facts" role="group" aria-label="Facts to print"></div>
+      <div class="tray summary">
+        <b id="quantity" role="status"></b
+        ><button id="mixPrint">Print / Save PDF</button>
+      </div>
+      <p>
+        Use A4 or US Letter at 100% scale with headers off. Cut the solid lines
+        and fold on the dashes. Clearing picks leaves practice results intact.
+      </p>
+    </article>
+    <div id="combined" aria-hidden="true"></div>
     <article>
       <h2>Printing one table</h2>
       <p>

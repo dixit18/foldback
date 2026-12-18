@@ -153,6 +153,14 @@ function render() {
     };
     $("preview").before(retry);
   }
+  if (multiplication && miss.length) {
+    const combined = document.createElement("a");
+    combined.href = "multiplication.html#misses";
+    combined.textContent = "Combine misses from all tables ↗";
+    combined.style.display = "block";
+    combined.style.marginTop = "16px";
+    $("preview").before(combined);
+  }
   $("tryFold").disabled = !batch.length;
   $("tryFold").onclick = previewFold;
   $("print").disabled = !batch.length;
