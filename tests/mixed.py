@@ -24,6 +24,8 @@ with sync_playwright() as w:
   original+=pages('Letter')
  assert original==8
  p.get_by_text('Combine misses',exact=False).click()
+ p.wait_for_load_state('load')
+
  assert p.inner_text('#quantity')=='8 cards · 1 sheet'
  assert p.locator('.card span:first-child').all_inner_texts()==facts
  for size in ['Letter','A4']:
